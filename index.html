@@ -132,7 +132,7 @@ transport:"console.log(['source','transport tissue','exchange region','target ce
 control:"const delays=[1,2,1,1];console.log('Total model response time:',delays.reduce((a,b)=>a+b,0));",
 heredity:"console.log('Possible offspring combinations: AA, Aa, Aa, aa');console.log('Expected genotype ratio: 1:2:1');",
 eye:"const u=-20,f=10;console.log('Image distance:',(1/(1/f+1/u)).toFixed(1));",
-nutrition:"const groups=['carbohydrate','protein','fat','vitamins/minerals','fibre','water'];groups.forEach((g,i)=>console.log(g,['energy','growth and repair','energy store and membranes','regulation','digestion','transport and reactions'][i]));",lightPhenomena:"const wavelengths=[400,450,500,550,600,650,700];wavelengths.forEach(lambda=>console.log(lambda+' nm','relative Rayleigh scattering',(1/Math.pow(lambda,4)).toExponential(2))),"environment:"let concentration=1;for(let level=1;level<=4;level++){concentration*=2;console.log('Level',level,'relative concentration',concentration);}"
+nutrition:"const groups=['carbohydrate','protein','fat','vitamins/minerals','fibre','water'];groups.forEach((g,i)=>console.log(g,['energy','growth and repair','energy store and membranes','regulation','digestion','transport and reactions'][i]));",lightPhenomena:"const wavelengths=[400,450,500,550,600,650,700];wavelengths.forEach(lambda=>console.log(lambda+' nm','relative Rayleigh scattering',(1/Math.pow(lambda,4)).toExponential(2));",environment:"let concentration=1;for(let level=1;level<=4;level++){concentration*=2;console.log('Level',level,'relative concentration',concentration);}"
 };return code[mode]||"console.log('Use the model controls to explore and explain the topic.');";
 }
 function currentTopicActivity(){
