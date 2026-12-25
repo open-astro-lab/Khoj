@@ -194,7 +194,7 @@ return {title:topic,chapter:chapter[0],icon:'✳',sub:method,concepts:[concept],
 function concepts(){const x=currentTopicActivity();selectedConcepts=new Set();$('#checks').innerHTML='<label class="check"><input type="checkbox" data-i="0">I have studied '+x.concepts[0]+'</label>';$('#checks').querySelector('input').onchange=e=>{e.target.checked?selectedConcepts.add(0):selectedConcepts.delete(0);$('#start').disabled=!selectedConcepts.size};$('#start').disabled=true}
 
 function bind(id,fn){$('#'+id).querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#'+id).querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));fn(b.dataset.v)})}
-bind('grades',v=>{grade=v;topics()});bind('subjects',v=>{subject=v;topics()});topics();
+subject='Science';bind('grades',v=>{grade=v;topics()});topics();
 function simMarkup(type){let controls='',canvas='<canvas class="simcanvas" id="simcanvas" width="900" height="360"></canvas>',extra='';
 if(type==='topiclab')controls='<label class="control">Input value <input id="s1" type="range" min="1" max="12" value="4"><b class="readout" id="v1">4</b></label><label class="control">Model parameter <input id="s2" type="range" min="1" max="8" value="2"><b class="readout" id="v2">2</b></label>';
 if(type==='ray')controls='<label class="control">Mirror angle <input id="s1" type="range" min="-50" max="50" value="15"><b class="readout" id="v1">15°</b></label>';
