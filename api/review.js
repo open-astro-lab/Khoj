@@ -32,8 +32,13 @@ module.exports = async function handler(req, res) {
     if (!safeEntries.length) return res.status(400).json({ error: 'Write a short answer first. Even a few useful words are enough.' });
     if (safeEntries.some(entry => !entry.label || !entry.answer)) return res.status(400).json({ error: 'One of the answers could not be read. Please try again.' });
 
-    const token = req.headers['x-vercel-oidc-token'];
-    if (!token) return res.status(503).json({ error: 'AI review is not connected on this deployment yet.' });
+    // Provider credentials stay server-side in Vercel environment variables.
+    // The Cloudflare account and token must be managed by an eligible adult project owner.
+    const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+    const apiToken = process.env.CLOUDFLARE_API_TOKEN;
+    if (!accountId || !apiToken) {
+      return res.status(503).json({ error: 'The AI reviewer is built, but its AI service has not been connected yet. Your answers are still here.' });
+    }
 
     const system = [
       'You are Khoj, a careful and encouraging Science answer reviewer for students in Grades 8–10.',
@@ -52,9 +57,9 @@ module.exports = async function handler(req, res) {
     ].join(' ');
 
     const payload = {
-      model: 'openai/gpt-5-mini',
+      model: '@cf/zai-org/glm-4.7-flash',
       temperature: 0.1,
-      max_tokens: 1000,
+      max_tokens: 900,
       response_format: { type: 'json_object' },
       messages: [
         { role: 'system', content: system },
@@ -68,21 +73,28 @@ module.exports = async function handler(req, res) {
       ]
     };
 
-    const response = await fetch('https://ai-gateway.vercel.sh/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Bearer ' + token,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(payload)
-    });
+    const response = await fetch(
+      'https://api.cloudflare.com/client/v4/accounts/' + encodeURIComponent(accountId) + '/ai/v1/chat/completions',
+      {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + apiToken,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(25000)
+      }
+    );
 
     if (!response.ok) {
       const detail = await response.text();
-      console.error('Khoj AI review gateway error:', response.status, detail.slice(0, 500));
-      if (response.status === 403 && detail.includes('customer_verification_required')) return res.status(503).json({ error: 'Khoj AI review needs its AI service account to be verified by the project owner. No action is needed from you; your answers are still here.' });
-      if (response.status === 401 || response.status === 403) return res.status(503).json({ error: 'Khoj could not authenticate with its AI service. Your answers are still here; please try again later.' });
-      if (response.status === 429) return res.status(503).json({ error: 'AI review is busy right now. Please try again in a moment.' });
+      console.error('Khoj Cloudflare AI review error:', response.status, detail.slice(0, 500));
+      if (response.status === 401 || response.status === 403) {
+        return res.status(503).json({ error: 'Khoj could not access its AI service. The project owner may need to check the service token and model access. Your answers are still here.' });
+      }
+      if (response.status === 429) {
+        return res.status(503).json({ error: 'The AI reviewer has reached its current usage or capacity limit. Please try again later; your answers are still here.' });
+      }
       return res.status(502).json({ error: 'AI review could not complete this check. Your answers are still here—please try again.' });
     }
 
@@ -107,6 +119,9 @@ module.exports = async function handler(req, res) {
     });
   } catch (error) {
     console.error('Khoj AI review error:', error && error.message ? error.message : 'Unknown error');
+    if (error && error.name === 'TimeoutError') {
+      return res.status(504).json({ error: 'The AI reviewer took too long to respond. Your answers are still here; please try again.' });
+    }
     return res.status(500).json({ error: 'Something went wrong while reviewing your answers. They have not been changed; please try again.' });
   }
 };
