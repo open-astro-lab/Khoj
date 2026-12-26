@@ -80,7 +80,8 @@ module.exports = async function handler(req, res) {
     if (!response.ok) {
       const detail = await response.text();
       console.error('Khoj AI review gateway error:', response.status, detail.slice(0, 500));
-      if (response.status === 401 || response.status === 403) return res.status(503).json({ error: 'AI review authentication is not ready. Please try again later.' });
+      if (response.status === 403 && detail.includes('customer_verification_required')) return res.status(503).json({ error: 'Khoj AI review needs its AI service account to be verified by the project owner. No action is needed from you; your answers are still here.' });
+      if (response.status === 401 || response.status === 403) return res.status(503).json({ error: 'Khoj could not authenticate with its AI service. Your answers are still here; please try again later.' });
       if (response.status === 429) return res.status(503).json({ error: 'AI review is busy right now. Please try again in a moment.' });
       return res.status(502).json({ error: 'AI review could not complete this check. Your answers are still here—please try again.' });
     }
