@@ -79,7 +79,8 @@ module.exports = async function handler(req, res) {
         method: 'POST',
         headers: {
           'Authorization': 'Bearer ' + apiToken,
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'cf-aig-gateway-id': 'default'
         },
         body: JSON.stringify(payload),
         signal: AbortSignal.timeout(25000)
